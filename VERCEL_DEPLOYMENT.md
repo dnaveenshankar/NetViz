@@ -4,6 +4,50 @@ NetViz uses Vercel's current FastAPI framework preset. The root `app.py` is a su
 
 An additional `api/index.py` ASGI entrypoint is included for compatibility and for local serverless-style testing, but the normal Vercel deployment uses the detected root `app.py` preset.
 
+
+## Windows PowerShell deployment (recommended)
+
+1. Extract the ZIP.
+2. Push the **contents of the `NetViz` folder** to a GitHub repository. Keep `app.py`, `requirements.txt`, `vercel.json`, `.python-version`, `api/`, `static/`, and `templates/` together at the repository root.
+3. Open the Vercel dashboard, choose **Add New → Project**, and import that GitHub repository.
+4. If you uploaded the outer ZIP extraction folder instead, set Vercel's **Root Directory** to `NetViz`. The selected root must contain `app.py` and `requirements.txt`.
+5. Keep the detected **FastAPI** framework preset. Do not set a build command or output directory.
+6. In **Settings → Environment Variables**, add `NETVIZ_SECRET_KEY` for Production and Preview. Generate a strong value in PowerShell:
+
+   ```powershell
+   py -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+
+   Copy the generated value into the Vercel environment variable form. Do not put it in source code or commit it.
+7. Click **Deploy**. After adding or changing environment variables, redeploy so the deployment receives the new value.
+
+### Optional Vercel CLI deployment from PowerShell
+
+Run these commands from the `NetViz` project root:
+
+```powershell
+npm install -g vercel
+vercel login
+vercel
+```
+
+Link the project when prompted, add `NETVIZ_SECRET_KEY` in the Vercel dashboard, then deploy production:
+
+```powershell
+vercel --prod
+```
+
+### Post-deployment smoke test
+
+Replace `<your-domain>` with the domain Vercel gives you:
+
+```powershell
+Invoke-RestMethod https://<your-domain>/api/health
+Invoke-RestMethod https://<your-domain>/api/deployment
+```
+
+Also open the home page and check that the CSS and JavaScript load. The deployment endpoint should report `runtime: vercel-serverless`.
+
 ## Important persistence behavior
 
 Vercel Functions have a read-only deployment bundle and an ephemeral writable `/tmp` directory. NetViz automatically uses `/tmp/netviz.db` on Vercel so the application can start and all labs can run.

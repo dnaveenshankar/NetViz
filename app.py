@@ -336,6 +336,104 @@ async def delete_topology(topology_id: int, request: Request):
     return {"ok": True}
 
 
+
+@app.post("/api/labs/validate")
+async def validate_practical_lab(request: Request):
+    """Validate the two-host LAN practical against the current simulator snapshot and packet run."""
+    require_user(request)
+    data = await body(request)
+    topology = data.get("topology")
+    packet = data.get("packet")
+    checks = []
+
+    def add(name: str, passed: bool, detail: str):
+        checks.append({"name": name, "passed": bool(passed), "detail": detail})
+
+    if not isinstance(topology, dict):
+        return JSONResponse({"passed": False, "checks": [{"name": "Topology", "passed": False, "detail": "No simulator topology was submitted."}]}, status_code=200)
+    nodes = topology.get("nodes") if isinstance(topology.get("nodes"), list) else []
+    links = topology.get("links") if isinstance(topology.get("links"), list) else []
+    pcs = [n for n in nodes if isinstance(n, dict) and n.get("type") == "pc"]
+    switches = [n for n in nodes if isinstance(n, dict) and n.get("type") == "switch"]
+    add("Two endpoint PCs", len(pcs) == 2, f"Found {len(pcs)} PC devices; exactly two are required.")
+    add("One access switch", len(switches) == 1, f"Found {len(switches)} switch devices; exactly one is required.")
+    add("Focused LAN topology", len(nodes) == 3 and len(links) == 2, f"Use only two PCs, one switch and two direct wired links; found {len(nodes)} devices and {len(links)} links.")
+
+    switch = switches[0] if len(switches) == 1 else None
+    pc_ids = {p.get("id") for p in pcs}
+    switch_id = switch.get("id") if switch else None
+    active_links = [l for l in links if isinstance(l, dict) and not l.get("blocked") and l.get("medium", "wired") == "wired"]
+    direct = [l for l in active_links if switch_id and ((l.get("a") == switch_id and l.get("b") in pc_ids) or (l.get("b") == switch_id and l.get("a") in pc_ids))]
+    linked_pc_ids = set()
+    for link in direct:
+        linked_pc_ids.add(link.get("a") if link.get("a") in pc_ids else link.get("b"))
+    add("Wired physical connectivity", len(linked_pc_ids) == 2 and len(direct) == 2, "Both PCs must have their own active wired link to the access switch.")
+
+    valid_addresses = []
+    for pc in pcs:
+        cfg = pc.get("config") if isinstance(pc.get("config"), dict) else {}
+        try:
+            iface = ipaddress.ip_interface(f"{cfg.get('ip', '')}/{cfg.get('mask', '')}")
+            if iface.version != 4 or iface.ip.is_unspecified or iface.ip.is_multicast:
+                raise ValueError("Use a valid unicast IPv4 host address.")
+            if iface.ip == iface.network.network_address or iface.ip == iface.network.broadcast_address:
+                raise ValueError("The PC address cannot be the network or broadcast address.")
+            valid_addresses.append((pc, iface))
+        except ValueError as exc:
+            valid_addresses.append((pc, None))
+            add(f"{pc.get('name', 'PC')} IPv4 configuration", False, str(exc))
+    all_valid = len(valid_addresses) == 2 and all(iface is not None for _, iface in valid_addresses)
+    if all_valid:
+        (pc_a, ip_a), (pc_b, ip_b) = valid_addresses
+        same_subnet = ip_a.network == ip_b.network
+        distinct = ip_a.ip != ip_b.ip
+        add("Valid IPv4 host addresses", True, f"Both addresses are valid: {ip_a.ip} and {ip_b.ip}.")
+        add("Same subnet", same_subnet, f"{ip_a.ip} belongs to {ip_a.network}; {ip_b.ip} belongs to {ip_b.network}.")
+        add("Unique host addresses", distinct, "The two PCs must not use the same IPv4 address.")
+        try:
+            vlan_a = int((pc_a.get("config") or {}).get("vlan", 1))
+            vlan_b = int((pc_b.get("config") or {}).get("vlan", 1))
+        except (TypeError, ValueError):
+            vlan_a, vlan_b = -1, -2
+        same_vlan = vlan_a == vlan_b and 1 <= vlan_a <= 4094
+        add("Same VLAN", same_vlan, f"PC VLAN assignments: {vlan_a} and {vlan_b}.")
+        if switch:
+            sw_cfg = switch.get("config") if isinstance(switch.get("config"), dict) else {}
+            vlans = sw_cfg.get("vlans") if isinstance(sw_cfg.get("vlans"), list) else []
+            allowed = sw_cfg.get("allowedVlans") if isinstance(sw_cfg.get("allowedVlans"), list) else []
+            vlan_present = isinstance(vlans, list) and isinstance(allowed, list) and vlan_a in vlans and vlan_a in allowed
+            add("Switch VLAN readiness", vlan_present, f"VLAN {vlan_a} must exist in the switch VLAN database and allowed VLAN list.")
+    else:
+        if len(valid_addresses) == 2 and not all(iface is not None for _, iface in valid_addresses):
+            add("Valid IPv4 host addresses", False, "Correct the invalid IPv4 address or subnet mask on the highlighted PC.")
+        add("Same subnet", False, "Both PCs need valid IPv4 addresses in the same subnet.")
+        add("Unique host addresses", False, "Assign two distinct host addresses.")
+        add("Same VLAN", False, "Assign both PCs to the same VLAN.")
+        add("Switch VLAN readiness", False, "Configure the same VLAN on the switch.")
+
+    # The packet-run evidence is accepted only when it describes this exact topology.
+    nodes_fp = []
+    for n in sorted([x for x in nodes if isinstance(x, dict)], key=lambda x: str(x.get("id", ""))):
+        cfg = n.get("config") if isinstance(n.get("config"), dict) else {}
+        nodes_fp.append({
+            "id": n.get("id"), "type": n.get("type"), "ip": cfg.get("ip"), "mask": cfg.get("mask"),
+            "vlan": cfg.get("vlan"), "vlans": cfg.get("vlans"), "allowedVlans": cfg.get("allowedVlans")
+        })
+    links_fp = []
+    for l in sorted([x for x in links if isinstance(x, dict)], key=lambda x: (str(x.get("a", "")), str(x.get("b", "")), str(x.get("medium", "")))):
+        links_fp.append({"a": l.get("a"), "b": l.get("b"), "medium": l.get("medium", "wired"), "blocked": bool(l.get("blocked", False))})
+    fingerprint = json.dumps({"nodes": nodes_fp, "links": links_fp}, separators=(",", ":"), ensure_ascii=False)
+    packet_ok = isinstance(packet, dict) and packet.get("fingerprint") == fingerprint
+    packet_ok = packet_ok and packet.get("delivered") is True and packet.get("sourceId") in pc_ids and packet.get("destinationId") in pc_ids and packet.get("sourceId") != packet.get("destinationId")
+    event_rows = packet.get("events", []) if isinstance(packet, dict) else []
+    has_delivery = any(isinstance(e, dict) and e.get("title") == "Destination delivery" for e in event_rows)
+    has_error = any(isinstance(e, dict) and e.get("error") for e in event_rows)
+    packet_ok = bool(packet_ok and has_delivery and not has_error)
+    add("Successful packet journey", packet_ok, "Send a packet between the two PCs in the current simulator topology and confirm the Destination delivery event.")
+
+    passed = bool(checks) and all(c["passed"] for c in checks)
+    return {"passed": passed, "checks": checks, "score": sum(c["passed"] for c in checks), "total": len(checks)}
+
 @app.post("/api/dns")
 async def dns_lookup(request: Request):
     data = await body(request)

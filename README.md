@@ -1,6 +1,6 @@
 # NetViz 3.0 — Advanced Network Engineering Lab
 
-NetViz is a browser-based educational network simulator built with Python, FastAPI, SQLite, SVG, CSS, and JavaScript. Version 3 introduces a colorful light interface, deterministic animation state machines, visible receiver-side decapsulation, five reliable media studios, topic cards with embedded quiz levels, and a scenario-based Network Challenge Lab.
+NetViz is a browser-based educational network simulator built with Python, FastAPI, SQLite, SVG, CSS, and JavaScript. Version 3 introduces a colorful light interface, deterministic animation state machines, visible receiver-side decapsulation, five reliable media studios, topic-linked guided reading paths, per-topic assessments, mandatory simulator labs, XP, badges, certificates, and a scenario-based Network Challenge Lab.
 
 > **Educational boundary:** switching, routing, ACLs, DHCP, mobile calls, messaging, packet journeys, and protocol behavior are visual simulations. NetViz does not modify the host network or emulate physical hardware. DNS A, AAAA, and PTR requests use Python's socket APIs and therefore the computer's actual configured resolver.
 
@@ -231,3 +231,15 @@ node --check static/js/v3.js
 ```
 
 The browser QA flow additionally verifies blank topology creation, all five templates, complete mobile call stages, four receiver decapsulation stages, every TCP/UDP animation row, all five media studios, 9 topic cards with 27 embedded level buttons, and all 6 challenge missions.
+
+
+## Topic Learning Pathways
+
+Each of the nine Quiz Centre topics opens its own learning page with four topic-specific reading modules, a topic assessment, a mandatory practical simulator task, and a certificate gate. Learners earn 15 XP per completed reading module, 10 XP per correct quiz answer (up to 200 quiz XP per topic), 50 XP for the practical lab, and a 100 XP certificate bonus. A 70% best assessment score is required. Topic badges are awarded when the certificate is unlocked.
+
+The My Profile page links directly to every topic pathway and shows XP, topic progress, badges, and printable certificates. Learning records are currently stored in browser local storage for that browser profile; they are not yet synced to the server or across devices. Practical completion is learner-confirmed after using the relevant simulator; automatic validation against simulator event evidence is not yet enabled.
+
+
+## Evidence-based Network Fundamentals practical validation
+
+The Network Fundamentals two-host LAN practical no longer accepts a learner checkbox as proof. The learner must build exactly two PCs and one switch in Network Lab, connect both PCs to the switch with active wired links, configure valid unique IPv4 host addresses in the same subnet and VLAN, ensure the switch has that VLAN configured and allowed, and send a packet that reaches the destination. The topic page submits the current simulator topology and the matching packet-run evidence to `/api/labs/validate`; the server checks each objective and returns a pass/fail report. The 50 XP practical reward and certificate gate are updated only after every validation objective passes. Existing reading and quiz progress is migrated, but prior checkbox-only lab completion and certificates are revoked and must be earned again.

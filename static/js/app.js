@@ -35,7 +35,7 @@ const viewNames = {
   mobile: ["CELLULAR NETWORKING", "Mobile Call Lab"], messaging: ["APPLICATION DELIVERY", "Messaging Journey"],
   transport: ["TRANSPORT PROTOCOLS", "TCP & UDP Studio"], subnet: ["IP ADDRESSING", "Subnet Explorer"],
   dhcp: ["ADDRESS CONFIGURATION", "DHCP DORA Lab"], dns: ["NAME RESOLUTION", "DNS Lab"],
-  media: ["TRANSMISSION TECHNOLOGY", "Media Lab"], quiz: ["ASSESSMENT", "Quiz Centre"], missions: ["GUIDED PRACTICE", "Network Challenge Lab"]
+  media: ["TRANSMISSION TECHNOLOGY", "Media Lab"], quiz: ["ASSESSMENT", "Quiz Centre"], missions: ["GUIDED PRACTICE", "Network Challenge Lab"], profile: ["MY LEARNING RECORD", "My Profile"]
 };
 
 function openView(id) {
@@ -45,6 +45,7 @@ function openView(id) {
   $("#viewEyebrow").textContent = eyebrow; $("#viewTitle").textContent = title;
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (id === "missions") window.netvizLoadMissions?.();
+  if (id === "profile") window.netvizLoadProfile?.();
   if (id === "dhcp") loadLeases();
   if (id === "quiz") window.netvizLoadQuizModules?.();
 }
@@ -268,7 +269,22 @@ function bestRoute(router, destinationIp) {
   const routes = [...router.config.interfaces.map(i => ({ network: `${networkAddress(i.ip, i.prefix)}/${i.prefix}`, nextHop: "connected", interface: i.name })), ...(router.config.routes || [])];
   return routes.filter(r => ipInNetwork(destinationIp, r.network)).sort((a,b) => Number(b.network.split("/")[1]) - Number(a.network.split("/")[1]))[0] || null;
 }
+function netvizLabFingerprint() {
+  const nodes = topology.nodes.map(n => {
+    const c = n.config || {};
+    return { id:n.id, type:n.type, ip:c.ip ?? null, mask:c.mask ?? null, vlan:c.vlan ?? null, vlans:c.vlans ?? null, allowedVlans:c.allowedVlans ?? null };
+  }).sort((a,b) => String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
+  const links = topology.links.map(l => ({ a:l.a, b:l.b, medium:l.medium || "wired", blocked:!!l.blocked }))
+    .sort((a,b) => { const x=[a.a,a.b,a.medium].join("|"), y=[b.a,b.b,b.medium].join("|"); return x<y?-1:x>y?1:0; });
+  return JSON.stringify({nodes,links});
+}
+window.netvizGetLanLabEvidence = () => ({
+  topology: { nodes: topology.nodes, links: topology.links },
+  packet: window.__netvizLastPacketRun || null
+});
+
 async function sendPacket() {
+  window.__netvizLastPacketRun = null;
   const src = topology.nodes.find(n => n.id === $("#packetSource").value), dst = topology.nodes.find(n => n.id === $("#packetDestination").value), protocol = $("#packetProtocol").value, port = Number($("#packetPort").value);
   if (!src || !dst || src.id === dst.id) return toast("Choose two different endpoint devices.", "error");
   topology.events = []; addEvent("L7/L4 payload", `${protocol} traffic created from ${src.config.ip} to ${dst.config.ip}${protocol === "ICMP" ? "" : ` port ${port}`}.`);
@@ -299,7 +315,13 @@ async function sendPacket() {
   }
   if (!blocked && src.config.vlan !== dst.config.vlan && !pathNodes.some(n => n.type === "router")) { addEvent("Inter-VLAN routing required", `Source VLAN ${src.config.vlan} and destination VLAN ${dst.config.vlan} are isolated without a router in the path.`, true); blocked = true; }
   if (!blocked) addEvent("Destination delivery", `${dst.name} accepts the packet and decapsulates it up the protocol stack.`);
-  renderEvents(); renderInspector(); await animatePacket(pathNodes, blocked); recordHistory("packet", `${protocol} ${src.name} → ${dst.name}: ${blocked ? "blocked" : "delivered"}`, { path: pathNodes.map(n => n.name), events: topology.events });
+  renderEvents(); renderInspector(); await animatePacket(pathNodes, blocked);
+  window.__netvizLastPacketRun = {
+    fingerprint: netvizLabFingerprint(), sourceId: src.id, destinationId: dst.id,
+    delivered: !blocked && topology.events.some(e => e.title === "Destination delivery") && !topology.events.some(e => e.error),
+    events: topology.events.map(e => ({ title:e.title, text:e.text, error:!!e.error }))
+  };
+  recordHistory("packet", `${protocol} ${src.name} → ${dst.name}: ${blocked ? "blocked" : "delivered"}`, { path: pathNodes.map(n => n.name), events: topology.events });
 }
 function renderEvents() { $("#eventStrip").innerHTML = topology.events.map(e => `<div class="event-card ${e.error ? "error" : ""}"><b>${escapeHtml(e.title)}</b><span>${escapeHtml(e.text)}</span></div>`).join(""); }
 async function animatePacket(pathNodes, blocked) {

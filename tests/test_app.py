@@ -114,3 +114,55 @@ def test_guest_quiz_academy_and_analytics(client):
     analytics = client.get("/api/analytics")
     assert analytics.status_code == 200
     assert analytics.json()["summary"]["quiz_attempts"] == 1
+
+
+def _lan_validation_payload():
+    topology = {
+        "nodes": [
+            {"id": "pc-a", "type": "pc", "name": "PC A", "config": {"ip": "192.168.10.11", "mask": "255.255.255.0", "vlan": 10}},
+            {"id": "pc-b", "type": "pc", "name": "PC B", "config": {"ip": "192.168.10.12", "mask": "255.255.255.0", "vlan": 10}},
+            {"id": "sw-a", "type": "switch", "name": "Access Switch", "config": {"vlans": [1, 10, 20], "allowedVlans": [10, 20]}},
+        ],
+        "links": [
+            {"a": "pc-a", "b": "sw-a", "medium": "wired", "blocked": False},
+            {"a": "pc-b", "b": "sw-a", "medium": "wired", "blocked": False},
+        ],
+    }
+    nodes_fp = []
+    for node in sorted(topology["nodes"], key=lambda item: str(item.get("id", ""))):
+        cfg = node["config"]
+        nodes_fp.append({
+            "id": node.get("id"), "type": node.get("type"), "ip": cfg.get("ip"),
+            "mask": cfg.get("mask"), "vlan": cfg.get("vlan"),
+            "vlans": cfg.get("vlans"), "allowedVlans": cfg.get("allowedVlans"),
+        })
+    links_fp = []
+    for link in sorted(topology["links"], key=lambda item: (str(item.get("a", "")), str(item.get("b", "")), str(item.get("medium", "")))):
+        links_fp.append({"a": link.get("a"), "b": link.get("b"), "medium": link.get("medium", "wired"), "blocked": bool(link.get("blocked", False))})
+    fingerprint = json.dumps({"nodes": nodes_fp, "links": links_fp}, separators=(",", ":"), ensure_ascii=False)
+    packet = {
+        "fingerprint": fingerprint, "sourceId": "pc-a", "destinationId": "pc-b",
+        "delivered": True, "events": [{"title": "Destination delivery", "text": "Delivered", "error": False}],
+    }
+    return {"topology": topology, "packet": packet}
+
+
+def test_lan_practical_requires_real_topology_and_delivery_evidence(client):
+    register(client)
+    response = client.post("/api/labs/validate", json=_lan_validation_payload())
+    assert response.status_code == 200
+    result = response.json()
+    assert result["passed"] is True
+    assert result["score"] == result["total"]
+
+
+def test_lan_practical_rejects_missing_packet_delivery(client):
+    register(client)
+    payload = _lan_validation_payload()
+    payload["packet"]["delivered"] = False
+    response = client.post("/api/labs/validate", json=payload)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["passed"] is False
+    failed = [item for item in result["checks"] if not item["passed"]]
+    assert any(item["name"] == "Successful packet journey" for item in failed)

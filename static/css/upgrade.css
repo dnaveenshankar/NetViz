@@ -23,3 +23,143 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 @keyframes phoneWave{0%{transform:translate(-50%,-50%) scale(.2);opacity:.8}100%{transform:translate(-50%,-50%) scale(4);opacity:0}}@keyframes screenRing{to{transform:translateX(3px);box-shadow:inset 0 0 40px rgba(69,230,168,.28)}}@keyframes pulseText{50%{opacity:.45}}@keyframes nodeProcess{to{transform:translate(460px,168px) scale(1.04)}}@keyframes pduBuild{from{transform:scale(.85);opacity:0}}@keyframes packetLoss{to{transform:translateY(45px) rotate(18deg);opacity:0}}@keyframes flyRight{from{left:115px;top:160px}to{left:calc(100% - 140px);top:160px}}@keyframes flyLeft{from{right:115px;top:160px}to{right:calc(100% - 140px);top:160px}}@keyframes bitDrop{from{transform:translateY(-8px);opacity:0}}@keyframes fibreLight{from{top:-20px}to{top:110px}}@keyframes barGrow{from{width:0}}@keyframes pulsePacket{50%{transform:scale(1.25)}}
 @media(max-width:1250px){.call-dashboard{grid-template-columns:155px 1fr 155px}.phone-bezel{height:320px}.packet-microscope{grid-template-columns:190px 1fr 190px}.analytics-hero{grid-template-columns:1fr 1fr 1fr}.profile-xp{grid-column:span 3}.quiz-module-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:850px){.call-dashboard,.packet-microscope,.call-control-grid,.lease-lifecycle,.analytics-grid{grid-template-columns:1fr}.handset-card{display:none}.message-config,.lesson-controls,.quiz-session-config{flex-wrap:wrap}.packet-microscope .chat-device{min-height:300px}.address-pool{grid-template-columns:repeat(8,1fr)}.lease-phases{grid-template-columns:1fr 1fr}.dns-flow{overflow:auto;min-width:800px}.quiz-module-grid{grid-template-columns:1fr}.analytics-hero{grid-template-columns:1fr 1fr}.profile-xp{grid-column:span 2}.binary-equation{grid-template-columns:1fr}.binary-equation>b{text-align:center}}
+
+
+/* Network Detective Academy — scoped exclusively to Challenge Lab */
+#missions .detective-hud,#missions .detective-path,#missions .detective-panel,#missions .detective-case{background:linear-gradient(145deg,rgba(18,39,55,.96),rgba(9,22,34,.98));border:1px solid #29495c;border-radius:16px}
+#missions .detective-hud{padding:22px;margin:18px 0;grid-column:1/-1}
+#missions .detective-hud-head,#missions .detective-case-title{display:flex;justify-content:space-between;align-items:center;gap:18px}
+#missions .detective-hud h2,#missions .detective-path h2{margin:4px 0 6px;font-size:21px}
+#missions .detective-hud p,#missions .detective-path p{color:#91aaba;margin:0}
+#missions .detective-xp{min-width:112px;text-align:center;padding:12px 18px;border-radius:14px;background:#173d48;border:1px solid #2b6970}
+#missions .detective-xp b{display:block;font-size:28px;color:#62e5c0;font-variant-numeric:tabular-nums}
+#missions .detective-xp span,#missions .detective-stats span{font-size:11px;color:#9db5c4}
+#missions .detective-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 13px}
+#missions .detective-stats>div{padding:12px;border-radius:11px;background:#0b1b28;border:1px solid #203b4d}
+#missions .detective-stats b{display:block;font-size:20px;color:#e4f4fa}
+#missions .detective-progress{height:8px;background:#1a3445;border-radius:20px;overflow:hidden}
+#missions .detective-progress span{display:block;height:100%;background:linear-gradient(90deg,#36c9a3,#68d9ec);border-radius:20px;transition:width .4s}
+#missions .detective-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#missions .detective-badges span{font-size:11px;padding:7px 10px;border-radius:20px;background:#172b3a;color:#7893a4;border:1px solid #2a4354}
+#missions .detective-badges span.earned{color:#ffdc85;background:#3a3020;border-color:#746039}
+#missions .detective-path{padding:20px;margin:0 0 18px;grid-column:1/-1}
+#missions .detective-path-steps{display:flex;justify-content:space-between;gap:8px;margin-top:17px}
+#missions .detective-path-steps span{display:flex;align-items:center;gap:7px;color:#8da7b8;font-size:11px}
+#missions .detective-path-steps i{font-style:normal;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#21394a;color:#b8d0dd}
+#missions .detective-path-steps .done i{background:#176b5b;color:#fff}
+#missions .detective-case{padding:18px;position:relative;overflow:hidden}
+#missions .detective-case:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--mission-color)}
+#missions .detective-case-top{display:flex;justify-content:space-between;align-items:center}
+#missions .detective-reward{font-size:10px;color:#f2cb78;font-weight:800}
+#missions .detective-case h3{margin:14px 0 7px}
+#missions .detective-case .mission-meta{margin:14px 0}
+#missions .detective-workspace{padding:20px}
+#missions .detective-case-points{font-size:26px;font-weight:900;color:#63e3be;background:#153b3e;border:1px solid #2b6861;border-radius:13px;padding:10px 15px;white-space:nowrap}
+#missions .detective-case-points small{font-size:11px}
+#missions .detective-investigation-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+#missions .detective-panel{padding:18px;min-width:0}
+#missions .detective-panel h3{margin:5px 0 12px}
+#missions .detective-clues{display:grid;gap:9px;margin:15px 0}
+#missions .detective-clue{display:flex;gap:12px;padding:12px;border-radius:10px;background:#0b1c29;border:1px solid #203e50}
+#missions .detective-clue b{font-size:10px;color:#66d8c0;white-space:nowrap}
+#missions .detective-clue span{font-size:12px;color:#c3d5df}
+#missions .detective-option{display:flex;flex-direction:row;align-items:flex-start;gap:9px;padding:12px;margin:9px 0;border:1px solid #29485b;border-radius:10px;background:#0b1c29;color:#c7d9e3;cursor:pointer;font-size:12px;line-height:1.5}
+#missions .detective-option:has(input:checked){border-color:#4bc9ad;background:#12343a}
+#missions .detective-option input{min-width:auto;margin-top:3px;accent-color:#45d2ae}
+#missions .detective-option span{font-weight:800;color:#6edfc4}
+#missions .detective-wrong{padding:12px;border-radius:9px;background:#3c2028;color:#ffb3bd;font-size:12px}
+#missions .detective-success{padding:14px;margin-top:14px;border:1px solid #347d69;border-radius:11px;background:#12372f;color:#aaf1d7;font-size:12px}
+#missions .detective-success b{font-size:16px}
+#missions .detective-evidence{margin-top:4px}
+#missions .detective-objectives{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+#missions .detective-objectives label{display:flex;flex-direction:row;align-items:flex-start;gap:8px;padding:9px;border-radius:8px;background:#0b1c29;color:#b7cbd7;font-size:11px}
+#missions .detective-objectives input{min-width:auto;accent-color:#4dd1ad}
+@media(max-width:760px){#missions .detective-stats{grid-template-columns:repeat(2,1fr)}#missions .detective-investigation-grid{grid-template-columns:1fr}#missions .detective-objectives{grid-template-columns:1fr}#missions .detective-path-steps{flex-wrap:wrap}#missions .detective-hud-head{align-items:flex-start}#missions .detective-case-title{align-items:flex-start}}
+
+
+/* Challenge Lab legibility and focused learning pages */
+.detective-case,.mission-card{color:#edf6ff!important;background:linear-gradient(145deg,#142b3d,#0c1b29)!important;border:1px solid rgba(112,190,232,.38)!important}
+.detective-case h3,.mission-card h3,.detective-case p,.mission-card p{color:#edf6ff!important}
+.detective-case p,.mission-card p{color:#b9cddd!important}
+.detective-case .mission-meta span{color:#24425a!important}
+.detective-case .mission-index{color:#12324a!important}
+.detective-case .detective-reward{color:#ffd45b!important}
+.detective-workspace{color:#eaf4ff}
+.detective-workspace h2,.detective-workspace h3,.detective-workspace p{color:inherit}
+.detective-panel{color:#e8f3ff}
+.detective-panel h3{color:#f5f9ff!important}
+.detective-panel p,.detective-clue span{color:#c4d5e4!important}
+.detective-option{color:#eaf4ff!important}
+#missionGrid{scroll-margin-top:20px}
+.topic-learning-page{margin-top:22px;color:#eaf4ff}
+.topic-hero{padding:30px;border-radius:22px;background:linear-gradient(120deg,#112b40,#202044);border:1px solid rgba(95,190,239,.35);margin:18px 0}
+.topic-hero h1{color:#fff;font-size:clamp(28px,4vw,42px);margin:8px 0}
+.topic-hero p{color:#c5d7e8;max-width:760px}
+.topic-status{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:30px;background:rgba(42,220,255,.12);color:#9eeaff}
+.topic-learning-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.learning-panel{padding:24px;border-radius:18px;background:linear-gradient(145deg,#14283a,#0c1927);border:1px solid rgba(125,174,212,.26);color:#e7f2fc;min-width:0}
+.learning-panel h2{color:#fff;margin:8px 0 12px}
+.learning-panel p,.learning-panel li{color:#c4d5e4;line-height:1.65}
+.learning-panel ul,.learning-panel ol{padding-left:22px}
+.learning-panel label{display:block;color:#e9f4ff;margin:12px 0}
+.learning-panel select{display:block;margin-top:6px;padding:10px;border-radius:9px;background:#0b1724;color:#fff;border:1px solid #36536b}
+.theory-check{padding:12px;border-radius:10px;background:rgba(41,220,255,.08);border:1px solid rgba(41,220,255,.2)}
+.theory-check input{margin-right:9px;accent-color:#26c8e8}
+.topic-quiz-form{margin-top:16px}
+.topic-result,.certificate-gate{padding:16px;margin-top:14px;border-radius:12px;background:rgba(69,230,168,.1);border:1px solid rgba(69,230,168,.3);color:#d9ffed}
+.certificate-gate{font-weight:700;text-align:center;margin:18px 0}
+.profile-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.profile-total,.profile-topic{padding:22px;border-radius:16px;background:linear-gradient(145deg,#14283a,#0c1927);border:1px solid rgba(125,174,212,.25);color:#eff7ff}
+.profile-total span,.profile-total small{display:block;color:#b6cada}
+.profile-total strong{display:block;font-size:34px;color:#fff;margin:8px 0}
+.profile-topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.profile-topic h3{color:#fff}.profile-topic p{color:#bed0df}.profile-topic-xp{color:#ffd45b;font-weight:800}
+.certificate-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;margin:10px 0;border-radius:12px;background:#13263a;color:#edf7ff}
+@media(max-width:900px){.topic-learning-columns{grid-template-columns:1fr}.profile-overview,.profile-topic-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.profile-overview,.profile-topic-grid{grid-template-columns:1fr}.certificate-row{align-items:flex-start;gap:12px;flex-direction:column}}
+
+/* Topic-connected academy experience */
+.topic-hero{padding:28px 30px}
+.topic-progress,.profile-progress{height:9px;border-radius:20px;background:#263d52;overflow:hidden;margin-top:18px}
+.topic-progress i,.profile-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#29dcff,#8b6cff)}
+.path-roadmap{padding:22px;margin:18px 0;border:1px solid rgba(125,174,212,.25);border-radius:18px;background:rgba(12,27,42,.9);color:#eef7ff}
+.path-roadmap h2{margin:0 0 14px;color:#fff}
+.path-step{display:flex;align-items:center;gap:14px;padding:12px;border-bottom:1px solid rgba(150,180,210,.13);color:#b9cad9}
+.path-step:last-child{border-bottom:0}
+.path-step>b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#243a50;color:#fff}
+.path-step.current>b,.path-step.complete>b{background:linear-gradient(135deg,#1dbbd7,#7766e9)}
+.path-step strong{margin-left:auto;color:#ffd45b;font-size:13px}
+.chapter-list{display:grid;gap:13px;margin-top:15px}
+.chapter-card{padding:17px;border-radius:13px;background:#0b1a29;border:1px solid rgba(124,174,212,.2)}
+.chapter-heading{display:flex;justify-content:space-between;gap:12px;color:#8fb1c9;font-size:11px;font-weight:800;letter-spacing:.1em}
+.chapter-heading b{color:#ffd45b}
+.chapter-card h3{margin:9px 0;color:#fff}
+.chapter-card p{color:#c5d5e2;line-height:1.65}
+.chapter-card button:disabled{opacity:.6;cursor:default}
+.lab-launch-note{padding:13px;border-radius:10px;background:rgba(41,220,255,.08);border:1px solid rgba(41,220,255,.2);color:#cceaf4;margin:15px 0;line-height:1.6}
+.certificate-panel{border-color:rgba(255,212,91,.35)}
+.certificate-checks{display:grid;gap:9px;margin:18px 0;color:#d8e8f3}
+.locked-label{display:inline-block;padding:10px 13px;border-radius:9px;background:#27394a;color:#b6c9d9}
+.profile-section-head{margin:28px 0 14px}
+.profile-section-head h2{margin:0 0 5px;color:#243957}
+.profile-section-head p{margin:0;color:#71859d}
+.profile-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+button.profile-topic{width:100%;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s}
+button.profile-topic:hover{transform:translateY(-3px);border-color:#39c9ed}
+.profile-topic-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.profile-topic-top h3{margin:0}
+.profile-topic-top span{font-size:10px;font-weight:900;color:#ffd45b;white-space:nowrap}
+.profile-topic-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:13px;color:#ffd45b}
+.profile-topic-bottom span{font-size:12px;color:#9fc8dc}
+.achievement-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.achievement{padding:16px;border-radius:13px;background:#14283a;border:1px solid rgba(125,174,212,.2);display:grid;gap:7px;color:#8298aa}
+.achievement span{font-size:23px}
+.achievement b{color:#d0deea}
+.achievement small{color:#8298aa}
+.achievement.earned{border-color:rgba(255,212,91,.45);background:linear-gradient(145deg,#26334a,#15283a)}
+.achievement.earned b,.achievement.earned small{color:#fff}
+.profile-total:first-child{background:linear-gradient(145deg,#143a4a,#102237)}
+@media(max-width:1000px){.profile-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.profile-topic-grid,.achievement-grid{grid-template-columns:1fr}.path-step{align-items:flex-start}.path-step strong{font-size:11px}}
+
+
